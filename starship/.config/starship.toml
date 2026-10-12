@@ -1,14 +1,19 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
 format = """
 $directory\
 $kubernetes\
+$gcloud\
 $helm\
 $opa\
 $docker_context\
 $git_branch\
+$git_commit\
 $git_status\
 $rust\
 $bun\
-$deno\
+$nodejs\
+$python\
 $golang\
 $java\
 $kotlin\
@@ -30,7 +35,6 @@ palette = 'nord'
 bg_colour = '#3B4252'
 text_colour = '#D8DEE9'
 character_bg_colour = '#D8DEE9'
-character_text_colour = '#2E3440'
 character_text_error_colour = '#BF616A'
 
 [fill]
@@ -44,7 +48,7 @@ error_symbol = "[❯](fg:character_text_error_colour)"
 
 [directory]
 format = "[ $path ]($style)"
-style = "bg:bg_colour"
+style = "fg:text_colour bg:bg_colour"
 truncation_length = 3
 truncation_symbol = "…/"
 
@@ -56,61 +60,122 @@ truncation_symbol = "…/"
 
 [git_branch]
 symbol = "󰊢"
-style = "bg:bg_colour"
+style = "fg:text_colour bg:bg_colour"
 format = '[ $symbol $branch ]($style)'
 
 [git_status]
-style = "bg:bg_colour"
+style = "fg:text_colour bg:bg_colour"
 format = '[($all_status$ahead_behind )]($style)'
 
 [kubernetes]
 symbol = "󱃾"
-style = "bg:bg_colour"
-format = '[ $symbol $context ($namespace)]($style)'
+style = "fg:text_colour bg:bg_colour"
+format = '[ $symbol $context( \($namespace\)) ]($style)'
 disabled = false
 
+# Customer rule must precede the general one: the first matching context wins
 [[kubernetes.contexts]]
-context_pattern = ".*prod.*"
-style = "bold bg:bright-red"
+context_pattern = 'tailscale-operator-(?P<cluster>cst-[\w-]+)\..*'
+context_alias = "$cluster"
+style = "bold fg:text_colour bg:bright-red"
 
 [[kubernetes.contexts]]
-context_pattern = "gke_.*_(?P<cluster>[\\w-]+)"
-context_alias = "gke-$cluster"
+context_pattern = 'tailscale-operator-(?P<cluster>[\w-]+)\..*'
+context_alias = "$cluster"
+
+[gcloud]
+symbol = "\U000F11F6"
+style = "fg:text_colour bg:bg_colour"
+format = '[ $symbol $project ]($style)'
+
+[helm]
+style = "fg:text_colour bg:bg_colour"
+format = '[ $symbol($version) ]($style)'
+
+[opa]
+style = "fg:text_colour bg:bg_colour"
+format = '[ $symbol($version) ]($style)'
+
+[docker_context]
+symbol = ""
+style = "fg:text_colour bg:bg_colour"
+format = '[ $symbol $context ]($style)'
+
+[git_commit]
+style = "fg:text_colour bg:bg_colour"
+format = '[\($hash$tag\) ]($style)'
 
 [bun]
 symbol = ""
-style = "bg:bg_colour"
+style = "fg:text_colour bg:bg_colour"
 format = '[ $symbol ($version) ]($style)'
 
 [nodejs]
 symbol = "󰎙"
-style = "bg:bg_colour"
+style = "fg:text_colour bg:bg_colour"
 format = '[ $symbol ($version) ]($style)'
 
 [rust]
 symbol = "󱘗"
-style = "bg:bg_colour"
+style = "fg:text_colour bg:bg_colour"
 format = '[ $symbol ($version) ]($style)'
 
 [golang]
 symbol = "󰟓"
-style = "bg:bg_colour"
+style = "fg:text_colour bg:bg_colour"
 format = '[ $symbol ($version) ]($style)'
 
+[deno]
+style = "fg:text_colour bg:bg_colour"
+format = '[ $symbol($version) ]($style)'
+
+[python]
+symbol = ""
+style = "fg:text_colour bg:bg_colour"
+format = '[ $symbol ($version )(\($virtualenv\) )]($style)'
+
+[java]
+symbol = ""
+style = "fg:text_colour bg:bg_colour"
+format = '[ $symbol ($version) ]($style)'
+
+[kotlin]
+style = "fg:text_colour bg:bg_colour"
+format = '[ $symbol($version) ]($style)'
+
+[terraform]
+symbol = "\U000F1062"
+style = "fg:text_colour bg:bg_colour"
+format = '[ $symbol $workspace ]($style)'
+
 [package]
-style = "bg:bg_colour"
+style = "fg:text_colour bg:bg_colour"
 format = '[ 󰏗 $version ]($style)'
+
+[sudo]
+disabled = false
+style = "fg:text_colour bg:bg_colour"
+format = '[ as $symbol]($style)'
 
 # Right modules
 
+[status]
+disabled = false
+style = "fg:character_text_error_colour bg:bg_colour"
+format = '[ $symbol$status ｜]($style)'
+
+[jobs]
+style = "fg:text_colour bg:bg_colour"
+format = '[ $symbol$number ｜]($style)'
+
 [cmd_duration]
 min_time = 500
-style = "bg:bg_colour"
+style = "fg:text_colour bg:bg_colour"
 format = '[ took  $duration ｜]($style)'
 
 [time]
 disabled = false
 time_format = "%R" # Hour:Minute Format
-style = "bg:bg_colour"
+style = "fg:text_colour bg:bg_colour"
 format = '[  $time ]($style)'
 

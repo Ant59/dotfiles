@@ -1,39 +1,92 @@
-# Mod key
+### VARIABLES ###
 set $mod Mod4
-# Terminal
+set $shiftMod Shift
 set $term alacritty
-# Launcher
+set $fileManager nemo
 set $menu fuzzel
+set $launchPrefix uwsm-app --
 
-output "Samsung Electric Company C49RG9x H1AK500000" pos 0 0
-#output "Samsung Electric Company LF27T850 H4LNC02215" pos 1280 0
-output "Samsung Electric Company Odyssey G93SC HNTX800067" pos 0 1440 mode 5120x1440@240Hz
+### OUTPUTS ###
+# Fallback scale for unconfigured displays
+output * scale 1.566667
 
-# Key bindings
-bindsym $mod+Return exec $run $term
-bindsym $mod+Shift+q kill
+# Samsung Odyssey G93SC (Primary Ultra-wide)
+output "Samsung Electric Company Odyssey G93SC HNTX800067" {
+    mode 5120x1440@240Hz
+    pos 0 0
+    scale 1
+    adaptive_sync on
+}
+
+# Samsung C49RG9x (Secondary Ultra-wide placed directly above)
+output "Samsung Electric Company C49RG9x H1AK500000" {
+    mode 5120x1440@120Hz
+    pos 0 -1440
+    scale 1
+    adaptive_sync on
+}
+
+# Workspace bindings
+workspace 1 output "Samsung Electric Company Odyssey G93SC HNTX800067"
+
+### ENVIRONMENT & SEAT ###
+seat seat0 xcursor_theme default 24
+
+### INPUTS ###
+input type:keyboard {
+    xkb_layout gb
+}
+
+input type:touchpad {
+    natural_scroll enabled
+    scroll_method two_finger
+    tap enabled
+    tap_button_map lmr
+}
+
+input type:mouse {
+    natural_scroll disabled
+    pointer_accel 0
+}
+
+### LOOK AND FEEL ###
+default_border none
+default_floating_border none
+gaps inner 0
+gaps outer 0
+focus_follows_mouse yes
+
+# Window colours
+client.focused          #363D43 #363D43 #dedede
+client.unfocused        #363D43 #363D43 #dedede
+client.focused_inactive #363D43 #363D43 #dedede
+client.urgent           #8EC3EB #8EC3EB #ee0000
+
+### KEYBINDINGS ###
+# Applications & session
+bindsym $mod+Return exec $launchPrefix $term
+bindsym $mod+$shiftMod+q kill
 bindsym $mod+d exec $menu
+bindsym $mod+e exec $launchPrefix $fileManager
+bindsym $mod+l exec loginctl lock-session
 
-floating_modifier $mod normal
+bindsym $mod+$shiftMod+c reload
+bindsym $mod+$shiftMod+r restart
+bindsym $mod+$shiftMod+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
 
-bindsym $mod+Shift+c reload
-bindsym $mod+Shift+r restart
-
-bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
-
-# Move focus
+# Focus navigation (Arrow keys)
 bindsym $mod+Left focus left
 bindsym $mod+Down focus down
 bindsym $mod+Up focus up
 bindsym $mod+Right focus right
 
-# Move window
-bindsym $mod+Shift+Left move left
-bindsym $mod+Shift+Down move down
-bindsym $mod+Shift+Up move up
-bindsym $mod+Shift+Right move right
+# Move containers (Arrow keys)
+bindsym $mod+$shiftMod+Left move left
+bindsym $mod+$shiftMod+Down move down
+bindsym $mod+$shiftMod+Up move up
+bindsym $mod+$shiftMod+Right move right
 
-# Switch workspace
+# Switch workspaces
 bindsym $mod+1 workspace number 1
 bindsym $mod+2 workspace number 2
 bindsym $mod+3 workspace number 3
@@ -44,55 +97,83 @@ bindsym $mod+7 workspace number 7
 bindsym $mod+8 workspace number 8
 bindsym $mod+9 workspace number 9
 bindsym $mod+0 workspace number 10
-# Move to workspace
-bindsym $mod+Shift+1 move container to workspace number 1
-bindsym $mod+Shift+2 move container to workspace number 2
-bindsym $mod+Shift+3 move container to workspace number 3
-bindsym $mod+Shift+4 move container to workspace number 4
-bindsym $mod+Shift+5 move container to workspace number 5
-bindsym $mod+Shift+6 move container to workspace number 6
-bindsym $mod+Shift+7 move container to workspace number 7
-bindsym $mod+Shift+8 move container to workspace number 8
-bindsym $mod+Shift+9 move container to workspace number 9
-bindsym $mod+Shift+0 move container to workspace number 10
 
-# You can "split" the current object of your focus with
-# $mod+b or $mod+v, for horizontal and vertical splits
-# respectively.
+# Move window to workspace (Silent by default in Sway)
+bindsym $mod+$shiftMod+1 move container to workspace number 1
+bindsym $mod+$shiftMod+2 move container to workspace number 2
+bindsym $mod+$shiftMod+3 move container to workspace number 3
+bindsym $mod+$shiftMod+4 move container to workspace number 4
+bindsym $mod+$shiftMod+5 move container to workspace number 5
+bindsym $mod+$shiftMod+6 move container to workspace number 6
+bindsym $mod+$shiftMod+7 move container to workspace number 7
+bindsym $mod+$shiftMod+8 move container to workspace number 8
+bindsym $mod+$shiftMod+9 move container to workspace number 9
+bindsym $mod+$shiftMod+0 move container to workspace number 10
+
+# Workspace mouse scroll navigation
+bindsym --whole-window $mod+button4 workspace prev
+bindsym --whole-window $mod+button5 workspace next
+
+# Scratchpad (Hyprland special workspace equivalent)
+bindsym $mod+s scratchpad show
+bindsym $mod+$shiftMod+s move scratchpad
+
+# Layout & tiling splits
 bindsym $mod+b splith
 bindsym $mod+v splitv
-
-# Switch layout style
-bindsym $mod+s layout stacking
 bindsym $mod+w layout tabbed
-bindsym $mod+e layout toggle split
-
-# Fullscreen
 bindsym $mod+f fullscreen
-
-# Switch tiling/floating
-bindsym $mod+Shift+space floating toggle
-
-# Swap focus tiling/floating
+bindsym $mod+$shiftMod+space floating toggle
 bindsym $mod+space focus mode_toggle
-
-# Move focus to parent
 bindsym $mod+a focus parent
 
-# Colours
-client.focused #363D43 #363D43 #dedede
-client.unfocused #363D43 #363D43 #dedede
-client.focused_inactive #363D43 #363D43 #dedede
-client.urgent #8EC3EB #8EC3EB #ee0000
+floating_modifier $mod normal
 
-# Window borders
-default_border none
-default_floating_border none
+# Resizing mode
+mode "resize" {
+    bindsym Left resize shrink width 10px
+    bindsym Down resize grow height 10px
+    bindsym Up resize shrink height 10px
+    bindsym Right resize grow width 10px
 
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+bindsym $mod+r mode "resize"
+
+# Screenshots (Saved to pictures and copied to clipboard)
+bindsym Print exec grim - | tee $(xdg-user-dir PICTURES)/$(date +'screenshot_%Y-%m-%d-%H%M%S.png') | wl-copy
+bindsym $shiftMod+Print exec slurp | grim -g - - | tee $(xdg-user-dir PICTURES)/$(date +'screenshot_%Y-%m-%d-%H%M%S.png') | wl-copy
+bindsym $mod+Print exec swaymsg -t get_tree | jq -r '.. | select(.focused? and .pid?) | .rect | "\(.x),\(.y) \(.width)x\(.height)"' | grim -g - - | tee $(xdg-user-dir PICTURES)/$(date +'screenshot_%Y-%m-%d-%H%M%S.png') | wl-copy
+
+# Media keys (PipeWire / WirePlumber)
+bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
+bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindsym --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+bindsym $mod+c exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+
+bindsym --locked XF86AudioPlay exec playerctl play-pause
+bindsym --locked XF86AudioNext exec playerctl next
+bindsym --locked XF86AudioPrev exec playerctl previous
+
+# Brightness controls
+bindsym --locked XF86MonBrightnessDown exec brightnessctl -e4 -n2 set 5%-
+bindsym --locked XF86MonBrightnessUp exec brightnessctl -e4 -n2 set 5%+
+
+# Automation & Utilities
+bindsym Ctrl+Alt+v exec sleep 1 && ydotool key 29:0 56:0 && wl-paste --no-newline | ydotool type --file -
+bindsym $mod+$shiftMod+p exec grim -g "$(slurp -p)" -t ppm - | convert - -format '%[pixel:p{0,0}]' txt:- | tail -n 1 | cut -d ' ' -f 4 | wl-copy 
+
+# 1Password
+bindsym Ctrl+$shiftMod+l exec 1password --lock
+bindsym Ctrl+$shiftMod+space exec 1password --quick-access --ozone-platform-hint=auto
+
+### WINDOW RULES ###
 for_window [shell="xwayland"] title_format "[XWayland] %title"
 for_window [title="RuneLite Launcher"] floating enable
 
-# Application window settings
+# Standard application dialogue settings
 for_window [window_role="pop-up"] floating enable
 for_window [window_role="bubble"] floating enable
 for_window [window_role="task_dialog"] floating enable
@@ -107,100 +188,25 @@ for_window [class="Firefox" instance="Dialog"] floating enable
 for_window [class="Firefox" instance="Extension"] floating enable
 for_window [title="Firefox — Sharing Indicator"] kill
 
-# Origin
-for_window [instance="origin.exe"] floating enable
-
-# Jetbrains
-for_window [class="jetbrains-toolbox"] floating enable
-
-# Zotero
-for_window [title="Quick Format Citation"] floating enable
-
 # Steam
 for_window [class="steam"] floating enable
 for_window [class="steam" title="^Steam$"] floating disable
-#for_window [class="steam"] focus_on_window_activation none
-#for_window [class="steam" title="Sign in to Steam"] move to scratchpad
 
-# Dev
-#for_window [title="App"] floating enable
-
-# Resizing
-mode "resize" {
-    bindsym Left resize shrink width 10px
-    bindsym Down resize grow height 10px
-    bindsym Up resize shrink height 10px
-    bindsym Right resize grow width 10px
-
-    bindsym Return mode "default"
-    bindsym Escape mode "default"
-}
-bindsym $mod+r mode "resize"
-
-# Screenshot
-bindcode 107        exec grim $(xdg-user-dir PICTURES)/$(date +'screenshot_%Y-%m-%d-%H%M%S.png')
-bindcode Shift+107  exec slurp | grim -g - $(xdg-user-dir PICTURES)/$(date +'screenshot_%Y-%m-%d-%H%M%S.png')
-bindcode Ctrl+107   exec swaymsg -t get_tree | jq -r '.. | select(.focused?) | .rect | "\(.x),\(.y) \(.width)x\(.height)"' | grim -g - $(xdg-user-dir PICTURES)/$(date +'screenshot_%Y-%m-%d-%H%M%S.png')
-
-# Typing paste
-bindsym Ctrl+Alt+v exec sleep 1 && ydotool key 29:0 56:0 && wl-paste --no-newline | ydotool type --file -
-
-# Colour picker
-bindsym $mod+Shift+p exec grim -g "$(slurp -p)" -t ppm - | convert - -format '%[pixel:p{0,0}]' txt:- | tail -n 1 | cut -d ' ' -f 4 | wl-copy 
-
-# 1Password
-bindsym Ctrl+Shift+l exec 1password --lock
-bindsym Ctrl+Shift+space exec 1password --quick-access --ozone-platform-hint=auto
-
-# Media keys
-bindsym XF86AudioRaiseVolume exec pactl set-sink-volume @DEFAULT_SINK@ +5%
-bindsym XF86AudioLowerVolume exec pactl set-sink-volume @DEFAULT_SINK@ -5%
-bindsym XF86AudioMute exec pactl set-sink-mute @DEFAULT_SINK@ toggle
-bindsym XF86AudioMicMute exec pactl set-source-mute @DEFAULT_SOURCE@ toggle
-bindsym XF86AudioPlay exec playerctl play-pause
-bindsym XF86AudioNext exec playerctl next
-bindsym XF86AudioPrev exec playerctl previous
-bindsym $mod+c exec pactl set-source-mute @DEFAULT_SOURCE@ toggle 
-
-# Brightness
-bindsym XF86MonBrightnessDown exec brightnessctl set 20-
-bindsym XF86MonBrightnessUp exec brightnessctl set +20
-
-# Set environment
-exec "dbus-update-activation-environment --systemd --all"
-
-# Idle
-exec $run swayidle -w \
-    timeout 120 'loginctl lock-session' \
-    timeout 125 'swaymsg "output * dpms off"' \
-        resume 'swaymsg "output * dpms on"' \
-    before-sleep 'swaylock -c 000000' \
-    lock 'swaylock -f -c 000000'
-
+# Idle inhibitors
 for_window [shell=".*"] inhibit_idle fullscreen
 for_window [title=".*Huddle.*"] inhibit_idle
 
-# Lock
-bindsym $mod+l exec loginctl lock-session
-
-# Enables inhibit_idle when playing audio
+### AUTOSTART & SERVICES ###
+exec dbus-update-activation-environment --systemd --all
 exec sway-audio-idle-inhibit
 
-# Inputs
-input type:keyboard {
-    xkb_layout gb
-}
-
-input type:touchpad {
-    natural_scroll enabled
-    scroll_method two_finger
-    tap enabled
-    tap_button_map lmr
-}
-
-input type:mouse {
-    natural_scroll disabled
-}
+# Idle management
+exec swayidle -w \
+    timeout 120 'loginctl lock-session' \
+    timeout 125 'swaymsg "output * dpms off"' \
+    resume 'swaymsg "output * dpms on"' \
+    before-sleep 'swaylock -c 000000' \
+    lock 'swaylock -f -c 000000'
 
 include /etc/sway/config.d/*
 

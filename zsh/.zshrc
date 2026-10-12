@@ -12,22 +12,21 @@ autoload -Uz _zinit
 (( ${+_comps} )) && _comps[zinit]=_zinit
 ### End of Zinit's installer chunk
 
-# Binary paths (set early so tool integrations can find binaries)
-typeset -U path
-path+=$HOME/.local/bin
-path+=$HOME/.bun/bin
-path+=$HOME/.cache/.bun/bin
-path+=$HOME/.cargo/bin
-path+=$HOME/.yarn/bin
-path+=$HOME/.krew/bin
-path+=$HOME/.proto/bin
-export PATH
-
 # Environment
 export PROTO_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/proto"
 export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock
 export DOCKER_SOCK=$XDG_RUNTIME_DIR/podman/podman.sock
+export BUILDKIT_HOST=unix://$XDG_RUNTIME_DIR/buildkit/buildkitd.sock
 export EDITOR=nvim
+
+# Binary paths (set early so tool integrations can find binaries)
+typeset -U path
+path+=$HOME/.local/bin
+path+=$HOME/.bun/bin
+path+=$HOME/.cargo/bin
+path+=$HOME/.krew/bin
+path=($PROTO_HOME/shims $PROTO_HOME/bin $path)
+export PATH
 
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f "$HOME/google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/google-cloud-sdk/path.zsh.inc"; fi
@@ -114,10 +113,11 @@ _cached_eval() {
 _cached_eval starship starship init zsh
 
 # Integrations
-_cached_eval fzf fzf --zsh
-_cached_eval zoxide zoxide init --cmd cd zsh
+if [[ "$CLAUDECODE" != "1" ]]; then
+    _cached_eval fzf fzf --zsh
+    _cached_eval zoxide zoxide init --cmd cd zsh
+fi
 _cached_eval direnv direnv hook zsh
-_cached_eval fnm fnm env --use-on-cd
 _cached_eval proto proto activate zsh
 
 autoload -Uz up-line-or-beginning-search
@@ -132,10 +132,13 @@ bindkey "^[[F" end-of-line
 bindkey "^[[3~" delete-char
 
 # Aliases
-alias k="kubectl"
-alias j="just"
-alias ls="eza -lah --icons --git --group-directories-first"
-alias tree="eza --tree --icons"
+if [[ "$CLAUDECODE" != "1" ]]; then
+    alias k="kubectl"
+    alias j="just"
+    alias ls="eza -lah --icons --git --group-directories-first --group"
+    alias tree="eza --tree --icons"
+    alias df=duf
+fi
 
 # Regenerate tool completions (run after installing/upgrading tools)
 gencomps() {
@@ -147,3 +150,6 @@ gencomps() {
     rm -f "${ZDOTDIR:-$HOME}/.zcompdump"
     echo "Completions regenerated. Restart shell to pick up changes."
 }
+
+source /home/antony/.config/op/plugins.sh
+
