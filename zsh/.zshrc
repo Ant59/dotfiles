@@ -13,10 +13,8 @@ autoload -Uz _zinit
 ### End of Zinit's installer chunk
 
 # Environment
-export PROTO_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/proto"
 export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock
 export DOCKER_SOCK=$XDG_RUNTIME_DIR/podman/podman.sock
-export BUILDKIT_HOST=unix://$XDG_RUNTIME_DIR/buildkit/buildkitd.sock
 export EDITOR=nvim
 
 # Binary paths (set early so tool integrations can find binaries)
@@ -25,7 +23,6 @@ path+=$HOME/.local/bin
 path+=$HOME/.bun/bin
 path+=$HOME/.cargo/bin
 path+=$HOME/.krew/bin
-path=($PROTO_HOME/shims $PROTO_HOME/bin $path)
 export PATH
 
 # The next line updates PATH for the Google Cloud SDK.
@@ -118,7 +115,6 @@ if [[ "$CLAUDECODE" != "1" ]]; then
     _cached_eval zoxide zoxide init --cmd cd zsh
 fi
 _cached_eval direnv direnv hook zsh
-_cached_eval proto proto activate zsh
 
 autoload -Uz up-line-or-beginning-search
 autoload -Uz down-line-or-beginning-search
@@ -153,3 +149,6 @@ gencomps() {
 
 source /home/antony/.config/op/plugins.sh
 
+
+# bun completions
+[ -s "/home/antony/.oh-my-zsh/completions/_bun" ] && source "/home/antony/.oh-my-zsh/completions/_bun"
