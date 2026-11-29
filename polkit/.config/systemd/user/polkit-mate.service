@@ -1,0 +1,15 @@
+[Unit]
+Description=MATE Polkit Authentication Agent
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+ExecStart=/usr/lib/mate-polkit/polkit-mate-authentication-agent-1
+Slice=session.slice
+Restart=on-failure
+TimeoutStopSec=5sec
+
+[Install]
+WantedBy=graphical-session.target
+

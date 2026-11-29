@@ -162,7 +162,6 @@ bindsym --locked XF86MonBrightnessDown exec brightnessctl -e4 -n2 set 5%-
 bindsym --locked XF86MonBrightnessUp exec brightnessctl -e4 -n2 set 5%+
 
 # Automation & Utilities
-bindsym Ctrl+Alt+v exec sleep 1 && ydotool key 29:0 56:0 && wl-paste --no-newline | ydotool type --file -
 bindsym $mod+$shiftMod+p exec grim -g "$(slurp -p)" -t ppm - | convert - -format '%[pixel:p{0,0}]' txt:- | tail -n 1 | cut -d ' ' -f 4 | wl-copy 
 
 # 1Password
@@ -197,8 +196,7 @@ for_window [shell=".*"] inhibit_idle fullscreen
 for_window [title=".*Huddle.*"] inhibit_idle
 
 ### AUTOSTART & SERVICES ###
-exec dbus-update-activation-environment --systemd --all
-exec sway-audio-idle-inhibit
+exec uwsm finalize
 
 # Idle management
 exec swayidle -w \

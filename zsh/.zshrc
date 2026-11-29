@@ -142,7 +142,6 @@ gencomps() {
     mkdir -p "$dir"
     kubectl completion zsh > "$dir/_kubectl"
     kubectl cnpg completion zsh > "$dir/_kubectl-cnpg"
-    bun completions > "$dir/_bun"
     rm -f "${ZDOTDIR:-$HOME}/.zcompdump"
     echo "Completions regenerated. Restart shell to pick up changes."
 }
@@ -151,4 +150,6 @@ source /home/antony/.config/op/plugins.sh
 
 
 # bun completions
-[ -s "/home/antony/.oh-my-zsh/completions/_bun" ] && source "/home/antony/.oh-my-zsh/completions/_bun"
+[ -s "/home/antony/.bun/_bun" ] && source "/home/antony/.bun/_bun"
+
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
