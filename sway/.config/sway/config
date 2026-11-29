@@ -71,7 +71,6 @@ bindsym $mod+e exec $launchPrefix $fileManager
 bindsym $mod+l exec loginctl lock-session
 
 bindsym $mod+$shiftMod+c reload
-bindsym $mod+$shiftMod+r restart
 bindsym $mod+$shiftMod+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
 
 # Focus navigation (Arrow keys)
@@ -114,7 +113,7 @@ bindsym $mod+$shiftMod+0 move container to workspace number 10
 bindsym --whole-window $mod+button4 workspace prev
 bindsym --whole-window $mod+button5 workspace next
 
-# Scratchpad (Hyprland special workspace equivalent)
+# Scratchpad
 bindsym $mod+s scratchpad show
 bindsym $mod+$shiftMod+s move scratchpad
 
@@ -162,7 +161,7 @@ bindsym --locked XF86MonBrightnessDown exec brightnessctl -e4 -n2 set 5%-
 bindsym --locked XF86MonBrightnessUp exec brightnessctl -e4 -n2 set 5%+
 
 # Automation & Utilities
-bindsym $mod+$shiftMod+p exec grim -g "$(slurp -p)" -t ppm - | convert - -format '%[pixel:p{0,0}]' txt:- | tail -n 1 | cut -d ' ' -f 4 | wl-copy 
+bindsym $mod+$shiftMod+p exec grim -g "$(slurp -p)" -t ppm - | magick - -format '%[pixel:p{0,0}]' txt:- | tail -n 1 | cut -d ' ' -f 4 | wl-copy 
 
 # 1Password
 bindsym Ctrl+$shiftMod+l exec 1password --lock
@@ -172,7 +171,7 @@ bindsym Ctrl+$shiftMod+space exec 1password --quick-access --ozone-platform-hint
 for_window [shell="xwayland"] title_format "[XWayland] %title"
 for_window [title="RuneLite Launcher"] floating enable
 
-# Standard application dialogue settings
+# Dialogues: window_role and window_type match XWayland windows only
 for_window [window_role="pop-up"] floating enable
 for_window [window_role="bubble"] floating enable
 for_window [window_role="task_dialog"] floating enable
@@ -181,13 +180,13 @@ for_window [window_type="dialog"] floating enable
 for_window [window_type="menu"] floating enable
 for_window [window_role="About"] floating enable
 
-# Firefox
-for_window [class="Firefox" instance="Browser"] floating enable
-for_window [class="Firefox" instance="Dialog"] floating enable
-for_window [class="Firefox" instance="Extension"] floating enable
-for_window [title="Firefox — Sharing Indicator"] kill
+# Firefox and LibreWolf (native Wayland, matched by app_id)
+for_window [app_id="^(firefox|librewolf)$" title="^Library$"] floating enable
+for_window [app_id="^(firefox|librewolf)$" title="^Picture-in-Picture$"] floating enable
+for_window [app_id="^(firefox|librewolf)$" title="^Extension:"] floating enable
+for_window [app_id="^(firefox|librewolf)$" title="Sharing Indicator$"] kill
 
-# Steam
+# Steam (Flatpak, runs under XWayland)
 for_window [class="steam"] floating enable
 for_window [class="steam" title="^Steam$"] floating disable
 
@@ -203,8 +202,6 @@ exec swayidle -w \
     timeout 120 'loginctl lock-session' \
     timeout 125 'swaymsg "output * dpms off"' \
     resume 'swaymsg "output * dpms on"' \
-    before-sleep 'swaylock -c 000000' \
+    before-sleep 'loginctl lock-session' \
     lock 'swaylock -f -c 000000'
-
-include /etc/sway/config.d/*
 

@@ -1,56 +1,32 @@
 {
-    "height": 30, // Waybar height (to be removed for auto height)
-    "spacing": 4, // Gaps between modules (4px)
+    "height": 30,
+    "spacing": 4,
 
-    // Choose the order of the modules
     "modules-left": ["sway/workspaces", "sway/mode"],
     "modules-center": ["sway/window"],
     "modules-right": ["wireplumber", "network", "cpu", "memory", "battery", "tray", "clock#time", "clock#date"],
 
-    // Modules configuration
-    "keyboard-state": {
-        "numlock": true,
-        "capslock": true,
-        "format": "{name} {icon}",
-        "format-icons": {
-            "locked": "",
-            "unlocked": ""
-        }
-    },
-    "idle_inhibitor": {
-        "format": "{icon}",
-        "format-icons": {
-            "activated": "",
-            "deactivated": ""
-        }
-    },
     "tray": {
         "icon-size": 18,
         "spacing": 10
     },
     "cpu": {
         "format": "{usage}% 󰍛",
+        "states": {
+            "warning": 70,
+            "critical": 90
+        },
         "tooltip": false
     },
     "memory": {
-        "format": "{}% 󰘚"
-    },
-    "temperature": {
-        // "thermal-zone": 2,
-        // "hwmon-path": "/sys/class/hwmon/hwmon2/temp1_input",
-        "critical-threshold": 80,
-        // "format-critical": "{temperatureC}°C {icon}",
-        "format": "{temperatureC}°C {icon}",
-        "format-icons": ["", "", ""]
-    },
-    "backlight": {
-        // "device": "acpi_video1",
-        "format": "{percent}% {icon}",
-        "format-icons": ["", "", "", "", "", "", "", "", ""]
+        "format": "{}% 󰘚",
+        "states": {
+            "warning": 70,
+            "critical": 90
+        }
     },
     "battery": {
         "states": {
-            // "good": 95,
             "warning": 30,
             "critical": 15
         },
@@ -58,12 +34,9 @@
         "format-charging": "{capacity}% 󰂄",
         "format-plugged": "{capacity}% 󰚥",
         "format-alt": "{time} {icon}",
-        // "format-good": "", // An empty format will hide the module
-        // "format-full": "",
         "format-icons": ["󰂎", "󰁼", "󰁾", "󰂁", "󰁹"]
     },
     "network": {
-        // "interface": "wlp2*", // (Optional) To force the use of this interface
         "format-wifi": "{essid} ({signalStrength}%) 󰖩",
         "format-ethernet": "{ipaddr}/{cidr} 󰈀",
         "tooltip-format": "{ifname} via {gwaddr}",
@@ -81,9 +54,9 @@
         "format": "{:%H:%M:%S}",
         "tooltip": false
     },
+    // Human Era year: the leading 1 turns 2026 into 12026
     "clock#date": {
         "format": "1{:%Y-%m-%d}",
         "tooltip": false
     }
 }
-

@@ -40,13 +40,16 @@ zinit light zsh-users/zsh-completions
 # Hand-installed completions that no package ships (e.g. _flux)
 fpath=($HOME/.local/share/zsh/completions $fpath)
 
-# Cache compinit - skip security check when dump exists
+# Rebuild the completion dump once it is over 24 hours old; otherwise trust it unchecked
 autoload -Uz compinit bashcompinit
-if [[ -f "${ZDOTDIR:-$HOME}/.zcompdump" ]]; then
-    compinit -C
-else
-    compinit
-fi
+() {
+    (( $# )) && rm -f -- "$1"
+    if [[ -f ${ZDOTDIR:-$HOME}/.zcompdump ]]; then
+        compinit -C
+    else
+        compinit
+    fi
+} ${ZDOTDIR:-$HOME}/.zcompdump(N.mh+24)
 bashcompinit
 
 # gcloud completions (requires bashcompinit, can't be pre-generated)
@@ -74,8 +77,6 @@ compdef _kubectl_plugin_completer kubectl k
 HISTSIZE=10000
 HISTFILE=$HOME/.zsh_history
 SAVEHIST=$HISTSIZE
-HISTDUP=erase
-setopt appendhistory
 setopt sharehistory
 setopt hist_ignore_space
 setopt hist_ignore_all_dups
@@ -85,13 +86,6 @@ setopt hist_find_no_dups
 setopt AUTO_CD              # Type a directory name to 'cd' into it without typing 'cd'
 setopt GLOB_DOTS            # Include hidden files in completions/wildcards
 setopt INTERACTIVE_COMMENTS # Allow pasting commands with comments directly into the shell
-
-# Completion styling
-zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
-zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
-zstyle ':completion:*' menu no
-zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls --color $realpath'
-zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'ls --color $realpath'
 
 # Cached eval helper - regenerates when the binary changes
 _cached_eval() {
@@ -104,6 +98,17 @@ _cached_eval() {
     fi
     source "$cache_file"
 }
+
+# LS_COLORS must be set before the list-colors zstyle reads it; the fixed TERM stops a
+# terminal-less shell from caching an empty value (env and dircolors share coreutils' updates)
+_cached_eval dircolors env TERM=xterm-256color dircolors -b
+
+# Completion styling
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*' menu no
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls --color $realpath'
+zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'ls --color $realpath'
 
 # Starship Prompt
 _cached_eval starship starship init zsh
@@ -136,7 +141,7 @@ if [[ "$CLAUDECODE" != "1" ]]; then
     alias df=duf
 fi
 
-source /home/antony/.config/op/plugins.sh
+[[ -f ~/.config/op/plugins.sh ]] && source ~/.config/op/plugins.sh
 
 
 # bun completions
